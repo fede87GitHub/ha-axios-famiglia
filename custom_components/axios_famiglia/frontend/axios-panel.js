@@ -33,12 +33,12 @@ const TEXT = {
     openAttachment: "Apri l'allegato", markCommunicationRead: "Segna come letta", markedCommunicationRead: "Comunicazione segnata come letta.", markingRead: "Segno come letta…", opening: "Apro l'allegato…", noAttachment: "Questa comunicazione non ha allegati.",
     attachError: "Impossibile aprire l'allegato. Riprova più tardi.", chooseAttachment: "Scegli l'allegato",
     popupBlocked: "Il browser ha bloccato l'apertura della nuova scheda.", openLink: "Apri l'allegato",
-    tab: { home: "HOME", comm: "COMUNICAZIONI", agenda: "COMPITI E VERIFICHE", topics: "ARGOMENTI", absences: "ASSENZE E USCITE", notes: "ANNOTAZIONI E NOTE" },
-    tile: { comm: "COMUNICAZIONI", homework: "COMPITI", tests: "VERIFICHE", annotations: "ANNOTAZIONI", notes: "NOTE DISCIPLINARI", absences: "ASSENZE", late: "RITARDI", exits: "USCITE ANTICIPATE", pct: "% ASSENZE", topics: "ARGOMENTI" },
+    tab: { home: "HOME", comm: "COMUNICAZIONI", agenda: "COMPITI E VERIFICHE", topics: "ARGOMENTI", grades: "VOTI", absences: "ASSENZE E USCITE", notes: "ANNOTAZIONI E NOTE" },
+    tile: { comm: "COMUNICAZIONI", homework: "COMPITI", tests: "VERIFICHE", annotations: "ANNOTAZIONI", notes: "NOTE DISCIPLINARI", absences: "ASSENZE", late: "RITARDI", exits: "USCITE ANTICIPATE", pct: "% ASSENZE", topics: "ARGOMENTI", grades: "VOTI" },
     chip: { comm: "NON LETTE", homework: "COMPITI", tests: "VERIFICHE", annotations: "ANNOTAZIONI", notes: "NOTE DISCIPLINARI" },
     unreadOf: (t) => `non lette su ${t}`, allRead: "tutte lette", none: "nessuna",
     lastDays: (n) => `ultimi ${n} giorni`, totalAbs: "totali", sinceStart: "dall'inizio",
-    tag: { homework: "COMPITI", test: "VERIFICA", annotation: "ANNOTAZIONE", note: "NOTA DISCIPLINARE", absence: "ASSENZA", late: "RITARDO", exit: "USCITA" },
+    tag: { grade: "VOTO", homework: "COMPITI", test: "VERIFICA", annotation: "ANNOTAZIONE", note: "NOTA DISCIPLINARE", absence: "ASSENZA", late: "RITARDO", exit: "USCITA" },
     notCounted: "non conteggiata", unread: "NON LETTA", by: "di",
   },
   en: {
@@ -58,12 +58,12 @@ const TEXT = {
     openAttachment: "Open the attachment", markCommunicationRead: "Mark as read", markedCommunicationRead: "Communication marked as read.", markingRead: "Marking as read…", opening: "Opening the attachment…", noAttachment: "This communication has no attachments.",
     attachError: "Could not open the attachment. Try again later.", chooseAttachment: "Choose the attachment",
     popupBlocked: "The browser blocked the new tab.", openLink: "Open the attachment",
-    tab: { home: "HOME", comm: "COMMUNICATIONS", agenda: "HOMEWORK AND TESTS", topics: "LESSON TOPICS", absences: "ABSENCES AND EXITS", notes: "ANNOTATIONS AND NOTES" },
-    tile: { comm: "COMMUNICATIONS", homework: "HOMEWORK", tests: "TESTS", annotations: "ANNOTATIONS", notes: "DISCIPLINARY NOTES", absences: "ABSENCES", late: "LATE ENTRIES", exits: "EARLY EXITS", pct: "% ABSENCES", topics: "LESSON TOPICS" },
+    tab: { home: "HOME", comm: "COMMUNICATIONS", agenda: "HOMEWORK AND TESTS", topics: "LESSON TOPICS", grades: "GRADES", absences: "ABSENCES AND EXITS", notes: "ANNOTATIONS AND NOTES" },
+    tile: { comm: "COMMUNICATIONS", homework: "HOMEWORK", tests: "TESTS", annotations: "ANNOTATIONS", notes: "DISCIPLINARY NOTES", absences: "ABSENCES", late: "LATE ENTRIES", exits: "EARLY EXITS", pct: "% ABSENCES", topics: "LESSON TOPICS", grades: "GRADES" },
     chip: { comm: "UNREAD", homework: "HOMEWORK", tests: "TESTS", annotations: "ANNOTATIONS", notes: "DISCIPLINARY NOTES" },
     unreadOf: (t) => `unread of ${t}`, allRead: "all read", none: "none",
     lastDays: (n) => `last ${n} days`, totalAbs: "total", sinceStart: "since the start",
-    tag: { homework: "HOMEWORK", test: "TEST", annotation: "ANNOTATION", note: "DISCIPLINARY NOTE", absence: "ABSENCE", late: "LATE", exit: "EARLY EXIT" },
+    tag: { grade: "GRADE", homework: "HOMEWORK", test: "TEST", annotation: "ANNOTATION", note: "DISCIPLINARY NOTE", absence: "ABSENCE", late: "LATE", exit: "EARLY EXIT" },
     notCounted: "not counted", unread: "UNREAD", by: "by",
   },
 };
@@ -83,6 +83,7 @@ const ICONS = {
   exit: '<path d="M10 4H5v16h5"/><path d="M14 8l4 4-4 4"/><path d="M18 12H9"/>',
   percent: '<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.2"/><circle cx="17" cy="17" r="2.2"/>',
   openbook: '<path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/>',
+  star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
   check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   moon: '<path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.7 6.7 0 0 0 9.8 9.8z"/>',
@@ -103,6 +104,7 @@ const NAV = [
   ["comm", "megaphone", "orange"],
   ["agenda", "book", "purple"],
   ["topics", "openbook", "indigo"],
+  ["grades", "star", "green"],
   ["absences", "calx", "blue"],
   ["notes", "note", "yellow"],
 ];
@@ -354,13 +356,15 @@ class AxiosFamigliaPanel extends HTMLElement {
       topics = txt ? [{ d: parseDate(A(lt).data_iso || lt.state), text: txt, subject: A(lt).materia || "" }] : [];
     }
     topics = [...topics].sort(byDateDesc);
+    const grades = (A(S("grades")).elenco || []).map((g) => ({ ...g, d: parseDate(g.date) })).sort(byDateDesc);
     const main = [S("communications"), S("absences"), S("homework"), S("last_update")];
     const available = main.every((x) => x && x.state !== "unavailable");
     const updated = S("last_update")?.state;
     const ts = updated ? Date.parse(updated) : NaN;
     return {
       slug, comms, unread, totalComms: this._n(comm) ?? comms.length,
-      homework, tests, annotations, notes, events, topics,
+      homework, tests, annotations, notes, events, topics, grades,
+      gradesCount: this._n(S("grades")) ?? grades.length, gradesAvg: this._n(S("grades_average")),
       annCount: this._n(S("annotations")) ?? annotations.length,
       noteCount: this._n(S("disciplinary_notes")) ?? notes.length,
       absences: this._n(S("absences")), late: this._n(S("late_entries")), exits: this._n(S("early_exits")), pct: this._n(S("absence_percentage")),
@@ -373,7 +377,7 @@ class AxiosFamigliaPanel extends HTMLElement {
 
   // ---------- aggiornamento ----------
   _entityIds() {
-    const keys = ["communications", "communications_unread", "absences", "late_entries", "early_exits", "absence_percentage", "homework", "annotations", "disciplinary_notes", "last_topics", "last_update"];
+    const keys = ["communications", "communications_unread", "absences", "late_entries", "early_exits", "absence_percentage", "homework", "annotations", "disciplinary_notes", "last_topics", "grades", "grades_average", "last_grade", "last_update"];
     const ids = [];
     for (const s of this._students || []) {
       for (const k of keys) ids.push(`sensor.axios_${s.slug}_${k}`);
@@ -724,6 +728,8 @@ class AxiosFamigliaPanel extends HTMLElement {
       { id: "late", view: "absences", icon: "clock", color: "orange", value: num(m.late), cap: t.totalAbs, bar: seg((m.late || 0) / 6) },
       { id: "exits", view: "absences", icon: "exit", color: "teal", value: num(m.exits), cap: t.totalAbs, bar: seg((m.exits || 0) / 6) },
       { id: "pct", view: "absences", icon: "percent", color: "green", value: m.pct === null ? "–" : String(m.pct).replace(".", ","), unit: "%", cap: t.sinceStart, bar: seg((m.pct || 0) / 20) },
+      { id: "grades", view: "grades", icon: "star", color: "green", value: m.gradesAvg === null ? "–" : String(m.gradesAvg).replace(".", ","),
+        cap: m.grades[0] ? clip([m.grades[0].subject, m.grades[0].value].filter(Boolean).join(": "), 44) : t.none, bar: seg(m.gradesAvg === null ? 0 : m.gradesAvg / 10) },
       { id: "topics", view: "topics", icon: "openbook", color: "indigo", value: dayShort(m.lastTopics.d || m.topics[0]?.d), small: true, cap: clip([m.topics[0]?.subject, m.lastTopics.text || m.topics[0]?.text].filter(Boolean).join(": "), 48) || t.none, bar: seg(m.topics.length ? 1 : 0) },
     ];
   }
@@ -785,12 +791,18 @@ class AxiosFamigliaPanel extends HTMLElement {
     } else if (this._view === "absences") {
       const col = { absence: "blue", late: "orange", exit: "teal" };
       items = m.events.map((e) => ({ d: e.d, tag: t.tag[e.kind], color: col[e.kind], text: e.description, meta: e.counts === false ? t.notCounted : "" }));
+    } else if (this._view === "grades") {
+      items = m.grades.map((g) => ({
+        d: g.d, tag: g.subject || t.tag.grade, color: "green",
+        text: [g.value, g.type].filter(Boolean).join(" · "),
+        meta: [g.objectives, g.notes, g.teacher ? `${t.by} ${g.teacher}` : ""].filter(Boolean).join(" · "),
+      }));
     } else if (this._view === "topics") {
       items = m.topics.map((x) => ({ d: x.d, tag: x.subject || "", color: "indigo", text: x.text, topics: true }));
     }
     // Raggruppamento solo VISIVO per giornata. Dati, calendari e news restano distinti.
     // Le comunicazioni interne mantengono il proprio post_id e restano cliccabili singolarmente.
-    const groupedViews = new Set(["comm", "agenda", "topics", "notes"]);
+    const groupedViews = new Set(["comm", "agenda", "topics", "notes", "grades"]);
     if (groupedViews.has(this._view)) {
       const groups = [];
       const byDay = new Map();

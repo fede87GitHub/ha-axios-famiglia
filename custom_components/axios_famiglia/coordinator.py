@@ -104,6 +104,8 @@ class AxiosFamigliaCoordinator(DataUpdateCoordinator[dict]):
             # settimane precedenti, mai viste prima, non sono novita' e vanno
             # memorizzate in silenzio al primo aggiornamento dopo l'aggiornamento.
             "register_source": "structured-v1",
+            # I voti sono entrati nelle novita' dopo: quelli gia' presenti non vanno notificati.
+            "grades": "v1",
         }
 
     async def _async_update_data(self) -> dict:

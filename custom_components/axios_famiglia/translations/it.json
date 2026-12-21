@@ -70,6 +70,9 @@
       "communications": {
         "name": "Comunicazioni"
       },
+      "grades": {
+        "name": "Voti"
+      },
       "topics": {
         "name": "Argomenti"
       }
@@ -85,7 +88,8 @@
               "new_homework": "Nuovi compiti",
               "new_test": "Nuova verifica",
               "new_annotation": "Nuova annotazione",
-              "new_disciplinary_note": "Nuova nota disciplinare"
+              "new_disciplinary_note": "Nuova nota disciplinare",
+              "new_grade": "Nuovo voto"
             }
           }
         }
@@ -121,6 +125,15 @@
       },
       "last_topics": {
         "name": "Ultimi argomenti"
+      },
+      "grades": {
+        "name": "Voti"
+      },
+      "grades_average": {
+        "name": "Media voti"
+      },
+      "last_grade": {
+        "name": "Ultimo voto"
       },
       "last_update": {
         "name": "Ultimo aggiornamento"

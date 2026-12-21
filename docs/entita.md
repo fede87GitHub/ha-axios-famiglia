@@ -20,6 +20,9 @@ Le chiavi degli ID sono sempre in inglese e non cambiano con la lingua. I **nomi
 | `annotations` | Giorni con annotazioni | `elenco` |
 | `disciplinary_notes` | Giorni con note disciplinari | `elenco` |
 | `last_topics` | Data dell'ultimo giorno con argomenti | `argomenti`, `data_iso` |
+| `grades` | Numero di voti dell'anno (tutti i quadrimestri) | `media`, `medie_per_materia`, `medie_per_periodo`, `elenco` (max 40) |
+| `grades_average` | Media dei voti numerici (7+ = 7,25; 7- = 6,75; 7½ = 7,5) | – |
+| `last_grade` | Ultimo voto | `date`, `subject`, `type`, `value`, `objectives`, `notes`, `teacher` |
 | `last_update` | Data e ora dell'ultima lettura | – |
 
 Note:
@@ -39,6 +42,7 @@ Le voci compaiono come eventi di un'intera giornata.
 | `calendar.axios_<nome>_annotations` | Annotazioni e note disciplinari | Giorno della riga di registro |
 | `calendar.axios_<nome>_communications` | Comunicazioni (le ultime N) | Data di pubblicazione |
 | `calendar.axios_<nome>_topics` | Argomenti svolti | Giorno della riga di registro |
+| `calendar.axios_<nome>_grades` | Voti (titolo: materia e valutazione; descrizione: tipo, obiettivi, osservazioni, docente) | Data del voto |
 
 - I compiti compaiono nel giorno della riga di registro in cui sono inseriti, **non** nella data di consegna.
 - Nel calendario *Argomenti* il titolo mostra l'inizio del testo e la descrizione dell'evento contiene tutti gli argomenti del giorno. I giorni senza argomenti non hanno eventi.

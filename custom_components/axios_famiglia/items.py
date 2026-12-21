@@ -25,6 +25,7 @@ EVENT_NEW_HOMEWORK = "new_homework"
 EVENT_NEW_TEST = "new_test"
 EVENT_NEW_ANNOTATION = "new_annotation"
 EVENT_NEW_NOTE = "new_disciplinary_note"
+EVENT_NEW_GRADE = "new_grade"
 
 EVENT_TYPES: tuple[str, ...] = (
     EVENT_NEW_COMMUNICATION,
@@ -33,6 +34,7 @@ EVENT_TYPES: tuple[str, ...] = (
     EVENT_NEW_TEST,
     EVENT_NEW_ANNOTATION,
     EVENT_NEW_NOTE,
+    EVENT_NEW_GRADE,
 )
 
 # Testi delle notifiche (attributo "message")
@@ -44,6 +46,7 @@ _MESSAGES: dict[str, dict[str, str]] = {
         EVENT_NEW_TEST: "Nuova verifica di {subject} ({date}): {text}",
         EVENT_NEW_ANNOTATION: "Nuova annotazione ({date}): {text}",
         EVENT_NEW_NOTE: "Nuova nota disciplinare ({date}): {text}",
+        EVENT_NEW_GRADE: "Nuovo voto di {subject} ({date}): {value}",
     },
     "en": {
         EVENT_NEW_COMMUNICATION: "New communication: {title}",
@@ -52,6 +55,7 @@ _MESSAGES: dict[str, dict[str, str]] = {
         EVENT_NEW_TEST: "New {subject} test ({date}): {text}",
         EVENT_NEW_ANNOTATION: "New annotation ({date}): {text}",
         EVENT_NEW_NOTE: "New disciplinary note ({date}): {text}",
+        EVENT_NEW_GRADE: "New {subject} grade ({date}): {value}",
     },
 }
 
@@ -62,6 +66,7 @@ _CALENDAR_LABELS: dict[str, dict[str, str]] = {
         EVENT_NEW_TEST: "Verifica",
         EVENT_NEW_ANNOTATION: "Annotazione",
         EVENT_NEW_NOTE: "Nota disciplinare",
+        EVENT_NEW_GRADE: "Voto",
         "topics": "Argomenti",
     },
     "en": {
@@ -69,6 +74,7 @@ _CALENDAR_LABELS: dict[str, dict[str, str]] = {
         EVENT_NEW_TEST: "Test",
         EVENT_NEW_ANNOTATION: "Annotation",
         EVENT_NEW_NOTE: "Disciplinary note",
+        EVENT_NEW_GRADE: "Grade",
         "topics": "Topics",
     },
 }
@@ -184,6 +190,28 @@ def collect_items(data: dict[str, Any]) -> list[dict[str, Any]]:
                 "author": row.get("author", ""),
             },
         })
+    for row in (data.get("grades") or {}).get("items", []):
+        value = row.get("value", "")
+        if not value:
+            continue
+        raw_date = row.get("date", "")
+        subject = row.get("subject", "")
+        kind = row.get("type", "")
+        add({
+            "key": f"grade:{raw_date}:{_hash(subject)}:{_hash(kind + value + row.get('notes', ''))}",
+            "type": EVENT_NEW_GRADE,
+            "day": parse_date(raw_date),
+            "text": value,
+            "attributes": {
+                "date": raw_date,
+                "subject": subject,
+                "type": kind,
+                "value": value,
+                "objectives": row.get("objectives", ""),
+                "notes": row.get("notes", ""),
+                "teacher": row.get("teacher", ""),
+            },
+        })
     # Notes and annotations still come from the weekly register table.
     for day in (data.get("register") or {}).get("days", []):
         raw_date = day.get("date", "")
@@ -254,6 +282,18 @@ def calendar_entries(
             header = " - ".join(p for p in (attrs.get("category"), attrs.get("author")) if p)
             summary = _short(item["text"], 80)
             description = "\n".join(p for p in (header, item["text"]) if p)
+        elif item["type"] == EVENT_NEW_GRADE:
+            attrs = item["attributes"]
+            head = " ".join(p for p in (labels[item["type"]], attrs.get("subject")) if p)
+            summary = f"{head}: {attrs.get('value', '')}"
+            description = "\n".join(
+                p for p in (
+                    attrs.get("type"),
+                    attrs.get("objectives"),
+                    attrs.get("notes"),
+                    attrs.get("teacher"),
+                ) if p
+            )
         else:
             subject = item["attributes"].get("subject", "")
             summary = f"{labels[item['type']]}: {subject}" if subject else labels[item["type"]]

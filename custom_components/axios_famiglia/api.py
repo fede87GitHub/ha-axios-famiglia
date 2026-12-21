@@ -49,6 +49,13 @@ REGISTER_ACTION = "FAMILY_REGISTRO_CLASSE"
 REGISTER_WEEK_ACTION = "FAMILY_REGISTRO_CLASSE_SETTIMANA"
 HOMEWORK_LIST_ACTION = "FAMILY_REGISTRO_CLASSE_COMPITI_LISTA"
 TOPICS_LIST_ACTION = "FAMILY_REGISTRO_CLASSE_ARGOMENTI_LISTA"
+# Voti (cattura di rete, dicembre 2026, account senza voti): FAMILY_VOTI restituisce la pagina con
+# il campo nascosto <input id="frazione"> (il periodo selezionato: quadrimestre/trimestre); la lista
+# si legge poi con una DataTables POST su FAMILY_VOTI_ELENCO_LISTA, con "frazione" nel corpo.
+# NON verificato: i nomi dei campi delle righe (con zero voti "data" e' vuoto). Vedi _GRADE_KEYS.
+GRADES_PAGE_ACTION = "FAMILY_VOTI"
+GRADES_LIST_ACTION = "FAMILY_VOTI_ELENCO_LISTA"
+MAX_GRADES = 300
 DATATABLE_PAGE_SIZE = 100
 DATATABLE_MAX_RECORDS = 2000
 WEEK_REQUEST_CONTENT_TYPE = "application/x-www-form-urlencoded; charset=UTF-8"
@@ -457,19 +464,21 @@ class AxiosFamigliaClient:
             raise AxiosApiError(str(payload.get("errormsg", "Unknown Axios error")))
         return html_lib.unescape(str(payload.get("html", "")))
 
-    async def _action(self, action: str) -> str:
+    async def _action(self, action: str, body: str | None = None) -> str:
         if not self._logged_in:
             await self.login()
         try:
-            return await self._raw_action(action)
+            return await self._raw_action(action, body=body)
         except AxiosApiError:
             # Session may have expired: retry once after a fresh login
             # (which also chooses the student again).
             self._logged_in = False
             await self.login()
-            return await self._raw_action(action)
+            return await self._raw_action(action, body=body)
 
-    async def _raw_datatable_page(self, action: str, start: int) -> dict[str, Any]:
+    async def _raw_datatable_page(
+        self, action: str, start: int, extra: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
         """Read one structured DataTables page from Axios."""
         headers = self._ajax_headers()
         headers["Content-Type"] = WEEK_REQUEST_CONTENT_TYPE
@@ -482,6 +491,7 @@ class AxiosFamigliaClient:
                 "length": DATATABLE_PAGE_SIZE,
                 "search": {"value": "", "regex": False},
                 "iMatId": "",
+                **(extra or {}),
             },
             separators=(",", ":"),
         )
@@ -505,22 +515,26 @@ class AxiosFamigliaClient:
             raise AxiosApiError(f"Unexpected DataTables response for {action}")
         return payload
 
-    async def _datatable_action(self, action: str) -> list[dict[str, Any]]:
+    async def _datatable_action(
+        self, action: str, extra: dict[str, Any] | None = None
+    ) -> list[dict[str, Any]]:
         """Read every page of a structured Axios DataTables endpoint."""
         if not self._logged_in:
             await self.login()
         try:
-            return await self._read_datatable_pages(action)
+            return await self._read_datatable_pages(action, extra)
         except AxiosApiError:
             self._logged_in = False
             await self.login()
-            return await self._read_datatable_pages(action)
+            return await self._read_datatable_pages(action, extra)
 
-    async def _read_datatable_pages(self, action: str) -> list[dict[str, Any]]:
+    async def _read_datatable_pages(
+        self, action: str, extra: dict[str, Any] | None = None
+    ) -> list[dict[str, Any]]:
         records: list[dict[str, Any]] = []
         start = 0
         while start < DATATABLE_MAX_RECORDS:
-            page = await self._raw_datatable_page(action, start)
+            page = await self._raw_datatable_page(action, start, extra)
             rows = [row for row in page["data"] if isinstance(row, dict)]
             records.extend(rows)
             try:
@@ -598,6 +612,29 @@ class AxiosFamigliaClient:
             _LOGGER.debug("Axios register: previous weeks still unavailable (%s)", first_error)
         return rows, complete
 
+    async def _read_grades(self) -> dict[str, Any]:
+        """Voti del periodo corrente. Un errore qui non deve far fallire il resto dell'aggiornamento."""
+        try:
+            page_html = await self._action(GRADES_PAGE_ACTION)
+            periods = parse_grades_periods(page_html)
+            records: list[dict[str, Any]] = []
+            for period in periods:
+                html_for_period = page_html
+                if not period["selected"]:
+                    # Il browser cambia periodo con una POST su FAMILY_VOTI (cattura di dicembre 2026)
+                    html_for_period = await self._action(
+                        GRADES_PAGE_ACTION, json.dumps({"iFrazId": period["id"]}, separators=(",", ":"))
+                    )
+                frazione = parse_grades_period(html_for_period)
+                if not frazione:
+                    continue
+                rows = await self._datatable_action(GRADES_LIST_ACTION, {"frazione": frazione})
+                records.extend({**row, "_period": period["label"]} for row in rows if isinstance(row, dict))
+        except AxiosApiError as err:
+            _LOGGER.warning("Axios grades could not be read: %s", err)
+            return build_grades([], available=False)
+        return build_grades(records)
+
     async def async_get_data(self) -> dict[str, Any]:
         async with self._lock:
             communications_html = await self._action("FAMILY_COMUNICAZIONI")
@@ -609,6 +646,7 @@ class AxiosFamigliaClient:
             extra_rows, complete = await self._read_extra_weeks()
             homework_raw = await self._datatable_action(HOMEWORK_LIST_ACTION)
             topics_raw = await self._datatable_action(TOPICS_LIST_ACTION)
+            grades = await self._read_grades()
         rows = merge_register_rows(current_rows, extra_rows)
         schoolwork = build_structured_schoolwork(
             homework_raw, self._register_days, self._future_days
@@ -626,6 +664,7 @@ class AxiosFamigliaClient:
             ),
             "schoolwork": schoolwork,
             "topics": topics,
+            "grades": grades,
             "updated_at": datetime.now().astimezone().isoformat(),
         }
 
@@ -1306,6 +1345,106 @@ def build_structured_topics(
         })
     items.sort(key=lambda x: _parse_date(x["date"]) or date.min, reverse=True)
     return {"window_days": past_days, "future_days": future_days, "items": items}
+
+
+def parse_grades_period(raw_html: str) -> str:
+    """Token del periodo selezionato (campo nascosto "frazione") nella pagina dei voti."""
+    soup = BeautifulSoup(raw_html, "html.parser")
+    node = soup.select_one("input#frazione, input[name=frazione]")
+    return str(node.get("value", "")).strip() if node else ""
+
+
+def parse_grades_periods(raw_html: str) -> list[dict[str, Any]]:
+    """Periodi (quadrimestri) del menu a tendina: id, etichetta, se e' quello selezionato."""
+    soup = BeautifulSoup(raw_html, "html.parser")
+    periods = []
+    for option in soup.select("select#fiFrazId option"):
+        value = str(option.get("value", "")).strip()
+        if value:
+            periods.append({
+                "id": value,
+                "label": _clean_portal_text(option.get_text(" ")),
+                "selected": option.has_attr("selected"),
+            })
+    if periods and not any(p["selected"] for p in periods):
+        periods[0]["selected"] = True
+    return periods
+
+
+# Nomi possibili dei campi di una riga (confronto senza maiuscole). Nella cattura i voti erano
+# zero, quindi i nomi reali non si conoscono: le colonne del portale sono Data, Materia, Tipo,
+# Valutazione, Obiettivi, Osservazioni, Docente, Visto da.
+_GRADE_KEYS: dict[str, tuple[str, ...]] = {
+    "date": ("data", "giorno", "datavoto", "fddata", "date"),
+    "subject": ("materia", "descrmateria", "fsmateria", "subject"),
+    "type": ("tipo", "tipologia", "tipovoto", "descrtipo", "type"),
+    "value": ("valutazione", "voto", "valore", "giudizio", "fsvalutazione", "value"),
+    "objectives": ("obiettivi", "obiettivo", "objectives"),
+    "notes": ("osservazioni", "osservazione", "note", "notes"),
+    "teacher": ("docente", "inserito", "insegnante", "teacher"),
+    "seen_by": ("vistoda", "visto", "visto_da", "seenby"),
+}
+_GRADE_RE = re.compile(r"(\d+(?:[.,]\d+)?)\s*(?:([+\-\u00bd])|/\s*(\d+(?:[.,]\d+)?)|-\s*(\d+(?:[.,]\d+)?))?")
+
+
+def parse_grade_value(text: str) -> float | None:
+    """'7', '7,5', '7+' (+0.25), '7-' (-0.25), '7½', '7/8' e '7-8' (media). Giudizi: None."""
+    match = _GRADE_RE.fullmatch(_clean_portal_text(text))
+    if not match:
+        return None
+    base = float(match.group(1).replace(",", "."))
+    sign, slash, dash = match.group(2), match.group(3), match.group(4)
+    if sign == "+":
+        return base + 0.25
+    if sign == "-":
+        return base - 0.25
+    if sign == "\u00bd":
+        return base + 0.5
+    other = slash or dash
+    if other:
+        return (base + float(other.replace(",", "."))) / 2
+    return base
+
+
+def _grade_field(row: dict[str, Any], field: str) -> str:
+    lowered = {str(key).lower(): value for key, value in row.items()}
+    for key in _GRADE_KEYS[field]:
+        if key in lowered:
+            return _clean_portal_text(BeautifulSoup(str(lowered[key] or ""), "html.parser").get_text(" "))
+    return ""
+
+
+def build_grades(records: list[dict[str, Any]], available: bool = True) -> dict[str, Any]:
+    """Normalize the grades list: newest first, plus overall and per-subject averages."""
+    items: list[dict[str, Any]] = []
+    for row in records:
+        item = {field: _grade_field(row, field) for field in _GRADE_KEYS}
+        if not item["value"] and not item["date"]:
+            _LOGGER.debug("Axios grades: unrecognised row, keys=%s", sorted(row))
+            continue
+        item["numeric"] = parse_grade_value(item["value"])
+        item["period"] = _clean_portal_text(row.get("_period"))
+        items.append(item)
+    items.sort(key=lambda x: _parse_date(x["date"]) or date.min, reverse=True)
+    items = items[:MAX_GRADES]
+    numbers = [x["numeric"] for x in items if x["numeric"] is not None]
+    per_subject: dict[str, list[float]] = {}
+    for item in items:
+        if item["numeric"] is not None and item["subject"]:
+            per_subject.setdefault(item["subject"], []).append(item["numeric"])
+    per_period: dict[str, list[float]] = {}
+    for item in items:
+        if item["numeric"] is not None and item["period"]:
+            per_period.setdefault(item["period"], []).append(item["numeric"])
+    return {
+        "available": available,
+        "period_averages": {k: round(sum(v) / len(v), 2) for k, v in per_period.items()},
+        "items": items,
+        "count": len(items),
+        "average": round(sum(numbers) / len(numbers), 2) if numbers else None,
+        "averages": {k: round(sum(v) / len(v), 2) for k, v in sorted(per_subject.items())},
+        "latest": items[0] if items else None,
+    }
 
 
 def parse_register(

@@ -70,6 +70,9 @@
       "communications": {
         "name": "Communications"
       },
+      "grades": {
+        "name": "Grades"
+      },
       "topics": {
         "name": "Lesson topics"
       }
@@ -85,7 +88,8 @@
               "new_homework": "New homework",
               "new_test": "New test",
               "new_annotation": "New annotation",
-              "new_disciplinary_note": "New disciplinary note"
+              "new_disciplinary_note": "New disciplinary note",
+              "new_grade": "New grade"
             }
           }
         }
@@ -121,6 +125,15 @@
       },
       "last_topics": {
         "name": "Latest topics"
+      },
+      "grades": {
+        "name": "Grades"
+      },
+      "grades_average": {
+        "name": "Grade average"
+      },
+      "last_grade": {
+        "name": "Latest grade"
       },
       "last_update": {
         "name": "Last update"

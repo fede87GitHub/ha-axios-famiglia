@@ -59,7 +59,7 @@ Tutti i passaggi, con i dettagli, sono nella [guida all'installazione](https://g
 ## Limiti noti
 
 - I dati arrivano dall'analisi delle pagine web del portale, quindi dipendono dalla loro struttura.
-- Sono lette solo le sezioni **Comunicazioni**, **Assenze** e **Registro di classe**. Voti, pagelle e altre sezioni non sono ancora supportati.
+- Sono lette solo le sezioni **Comunicazioni**, **Assenze**, **Registro di classe** e **Valutazioni**. I **voti** (sensori `grades`, `grades_average`, `last_grade` e novità `new_grade`) sono supportati in modo **sperimentale**: il formato delle righe è stato scritto senza averne visto uno reale. Pagelle e altre sezioni non sono ancora supportati.
 - Del registro di classe sono considerati solo gli ultimi giorni scelti nelle opzioni (14 di default, al massimo 90).
 - Ogni voce di configurazione legge **un solo studente**. Con più studenti sullo stesso accesso si aggiunge una voce per ciascuno, e ogni voce accede al portale per conto suo.
 - Il pannello trova le entità dal loro ID standard: se rinomini un'entità, il pannello non la legge più.

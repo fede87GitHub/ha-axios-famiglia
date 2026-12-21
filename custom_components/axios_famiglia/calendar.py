@@ -17,6 +17,7 @@ from .items import (
     EVENT_NEW_ABSENCE,
     EVENT_NEW_ANNOTATION,
     EVENT_NEW_COMMUNICATION,
+    EVENT_NEW_GRADE,
     EVENT_NEW_HOMEWORK,
     EVENT_NEW_NOTE,
     EVENT_NEW_TEST,
@@ -42,6 +43,7 @@ CALENDARS: tuple[CalendarSpec, ...] = (
         "annotations", "mdi:note-text", frozenset({EVENT_NEW_ANNOTATION, EVENT_NEW_NOTE})
     ),
     CalendarSpec("communications", "mdi:bullhorn", frozenset({EVENT_NEW_COMMUNICATION})),
+    CalendarSpec("grades", "mdi:numeric", frozenset({EVENT_NEW_GRADE})),
     CalendarSpec("topics", "mdi:book-open-variant", topics=True),
 )
 

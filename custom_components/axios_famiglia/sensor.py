@@ -15,6 +15,8 @@ from .const import DOMAIN
 from .coordinator import AxiosFamigliaCoordinator
 from .items import latest_topics
 
+MAX_GRADES_ATTR = 40
+
 
 @dataclass(frozen=True, kw_only=True)
 class AxiosSensorDescription(SensorEntityDescription):
@@ -106,6 +108,27 @@ DESCRIPTIONS: tuple[AxiosSensorDescription, ...] = (
         key="last_topics", translation_key="last_topics", icon="mdi:book-open-variant",
         value_fn=_latest_topics_value,
         attrs_fn=_latest_topics_attrs,
+    ),
+    AxiosSensorDescription(
+        key="grades", translation_key="grades", icon="mdi:numeric",
+        value_fn=lambda d: d["grades"]["count"],
+        attrs_fn=lambda d: {
+            "media": d["grades"]["average"],
+            "medie_per_materia": d["grades"]["averages"],
+            "medie_per_periodo": d["grades"]["period_averages"],
+            "elenco": d["grades"]["items"][:MAX_GRADES_ATTR],
+        },
+    ),
+    AxiosSensorDescription(
+        key="grades_average", translation_key="grades_average", icon="mdi:chart-line",
+        value_fn=lambda d: d["grades"]["average"],
+    ),
+    AxiosSensorDescription(
+        key="last_grade", translation_key="last_grade", icon="mdi:star-circle",
+        value_fn=lambda d: (d["grades"]["latest"] or {}).get("value") or None,
+        attrs_fn=lambda d: {
+            k: v for k, v in (d["grades"]["latest"] or {}).items() if k != "numeric"
+        },
     ),
     AxiosSensorDescription(
         key="last_update", translation_key="last_update", icon="mdi:update",
