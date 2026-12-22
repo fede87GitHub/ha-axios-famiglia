@@ -45,7 +45,8 @@ Ogni widget mostra un numero, una barretta a segmenti e una didascalia. Toccando
 | **Ritardi** | ritardi totali | – | Assenze e uscite |
 | **Uscite anticipate** | uscite totali | – | Assenze e uscite |
 | **% assenze** | percentuale | – | Assenze e uscite |
-| **Argomenti** | giorno dell'ultima lezione con argomenti | l'inizio degli argomenti | Argomenti |
+| **Voti** | numero di voti dell'anno | l'ultimo voto, per esempio «GEOGRAFIA: OTTI» | Voti |
+| **Argomenti** | numero di argomenti nella finestra di giorni | l'inizio degli argomenti più recenti | Argomenti |
 
 Sotto il titolo "Widget" una riga riassume quanti widget **richiedono attenzione**. Lo sono, ed escono evidenziati con un alone colorato, le **comunicazioni non lette** e le **note disciplinari**.
 
@@ -59,6 +60,7 @@ Sotto il titolo "Widget" una riga riassume quanti widget **richiedono attenzione
 | Comunicazioni | Communications | Circolari e comunicazioni della scuola |
 | Compiti e verifiche | Homework and tests | Compiti e verifiche del registro |
 | Argomenti | Lesson topics | Argomenti svolti a lezione |
+| Voti | Grades | Valutazioni di tutti i quadrimestri, con tipo, osservazioni e docente |
 | Assenze e uscite | Absences and exits | Assenze, ritardi e uscite anticipate |
 | Annotazioni e note | Annotations and notes | Annotazioni dei docenti e note disciplinari |
 
@@ -71,6 +73,7 @@ Ogni voce ha un riquadro con il **giorno e il mese**, un'**etichetta** del tipo 
 - Le **comunicazioni non lette** hanno un bordo colorato a sinistra, la scritta "NON LETTA" e il pulsante con il segno di spunta per registrare la lettura senza aprire l'allegato.
 - Le assenze non conteggiate dal portale riportano "non conteggiata".
 - Negli **argomenti** i nomi delle materie sono in grassetto.
+- Nei **voti** l'etichetta è la materia; sotto il giorno compaiono la valutazione e il tipo (per esempio «OTTI · Orale»), poi osservazioni e docente.
 
 ![Argomenti svolti](images/topics-light.png)
 
@@ -179,6 +182,7 @@ Se aggiorni l'integrazione, la modifica va rifatta, perché il file viene sostit
 Il pannello **non ha un proprio accesso al portale** e non scrive nulla: legge soltanto le [entità](entita.md) dell'integrazione, che hanno il prefisso `axios_<nome>_`.
 
 - Le liste di comunicazioni, compiti, annotazioni, note e assenze arrivano dagli attributi dei sensori, quindi mostrano solo ciò che l'integrazione legge: l'ultima finestra di giorni di registro e le ultime N comunicazioni scelte nelle [opzioni](configurazione.md#opzioni).
+- I **voti** arrivano dai sensori `grades` (fino a 40 voti, i più recenti).
 - Gli **argomenti** arrivano dal calendario *Argomenti*. Se il calendario non risponde, il pannello ripiega sul sensore *Ultimi argomenti* e mostra solo l'ultimo giorno.
 - L'elenco degli studenti viene chiesto all'integrazione. Se la richiesta non riesce, il pannello lo ricava dai nomi delle entità.
 

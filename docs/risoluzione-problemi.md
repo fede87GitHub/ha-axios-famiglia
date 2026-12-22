@@ -82,6 +82,13 @@ Quando apri una segnalazione sugli allegati **non incollare** link, nomi dei fil
 - **Notifiche doppie:** controlla di non avere due automazioni che si innescano sullo stesso evento.
 - **Nessuna notifica per un argomento già presente:** alla prima lettura e quando cambia la finestra del registro, gli argomenti già presenti vengono memorizzati senza notifiche retroattive.
 
+## I voti non compaiono o sono incompleti
+
+- **Il numero dei voti è 0:** controlla sul portale che la sezione *Valutazioni* mostri dei voti. L'integrazione legge tutti i quadrimestri del menu «Frazione temporale».
+- **Media vuota:** se la scuola usa giudizi (`OTTI`, `BUON`…) non c'è nulla da mediare. Il voto resta visibile in `last_grade` e nell'elenco.
+- **Il testo «Visualizza obiettivi» non appare:** è solo un pulsante del portale, l'integrazione non legge il contenuto degli obiettivi.
+- **Un voto manca:** attiva il log di debug dell'integrazione e segnalalo, senza incollare nomi o voti.
+
 ## Dopo un aggiornamento qualcosa non torna
 
 - Riavvia Home Assistant: il solo ricaricamento non rilegge i file Python modificati.

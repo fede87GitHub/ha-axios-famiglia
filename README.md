@@ -20,7 +20,7 @@ Integrazione **non ufficiale** per [Home Assistant](https://www.home-assistant.i
 
 Sei calendari separati, uno per ogni tipo di voce: assenze e uscite, compiti e verifiche, annotazioni e note, comunicazioni, voti, argomenti svolti.
 
-![I cinque calendari nella pagina Calendario di Home Assistant](https://raw.githubusercontent.com/fede87GitHub/ha-axios-famiglia/main/docs/images/calendar-dark.png)
+![I calendari nella pagina Calendario di Home Assistant](https://raw.githubusercontent.com/fede87GitHub/ha-axios-famiglia/main/docs/images/calendar-dark.png)
 
 Dettagli e tema chiaro in [Entità](https://github.com/fede87GitHub/ha-axios-famiglia/blob/main/docs/entita.md#calendari).
 
@@ -30,7 +30,7 @@ Dettagli e tema chiaro in [Entità](https://github.com/fede87GitHub/ha-axios-fam
 |---|---|
 | **Pannello nella barra laterale** | Una plancia dedicata, con tema chiaro e scuro, in italiano e in inglese, che funziona anche da telefono. |
 | **Comunicazioni e allegati** | Un clic sulla comunicazione apre il PDF allegato. Sulle comunicazioni non lette compare anche un pulsante dedicato per segnarle come lette senza aprire o scaricare il documento. L'apertura dell'allegato può segnare automaticamente la comunicazione come letta, secondo l'impostazione del pannello. |
-| **Sensori** | Conteggi e elenchi: comunicazioni (anche non lette), assenze, ritardi, uscite anticipate, percentuale di assenze, compiti, annotazioni, note disciplinari, ultimi argomenti. |
+| **Sensori** | Conteggi e elenchi: comunicazioni (anche non lette), assenze, ritardi, uscite anticipate, percentuale di assenze, compiti, annotazioni, note disciplinari, ultimi argomenti, voti (numero, media e ultimo voto). |
 | **Calendari** | Sei calendari: assenze e uscite, compiti e verifiche, annotazioni e note, comunicazioni, voti, argomenti svolti. |
 | **Evento per le notifiche** | Un'entità che scatta a ogni novità, con un messaggio già pronto da inviare su Telegram, sul telefono o dove preferisci. |
 | **Più studenti** | Una voce di configurazione per ogni studente, ciascuna con il proprio dispositivo e le proprie opzioni. |

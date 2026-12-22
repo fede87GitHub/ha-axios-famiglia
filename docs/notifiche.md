@@ -18,7 +18,7 @@ A ogni aggiornamento l'integrazione confronta le voci lette dal portale con quel
 | Voce che sparisce e poi ricompare | Non scatta di nuovo. |
 | Cambio delle [opzioni](configurazione.md#opzioni) che allarga la finestra | Le voci che entrano nella finestra vengono memorizzate **senza eventi**. |
 
-Anche i nuovi **argomenti svolti** generano eventi. Alla prima lettura dopo l'installazione o dopo una modifica della finestra, quelli già presenti vengono memorizzati senza notifiche retroattive.
+Anche i nuovi **voti** generano eventi (`new_grade`): chi aggiorna dalla 1.8.0 non riceve notifiche per i voti già presenti. Anche i nuovi **argomenti svolti** generano eventi. Alla prima lettura dopo l'installazione o dopo una modifica della finestra, quelli già presenti vengono memorizzati senza notifiche retroattive.
 
 ## Tipi di evento
 
@@ -30,6 +30,7 @@ Anche i nuovi **argomenti svolti** generano eventi. Alla prima lettura dopo l'in
 | `new_test` | Nuova verifica | `date`, `text` |
 | `new_annotation` | Nuova annotazione | `date`, `text` |
 | `new_disciplinary_note` | Nuova nota disciplinare | `date`, `text` |
+| `new_grade` | Nuovo voto | `date`, `subject`, `type`, `value`, `objectives`, `notes`, `teacher`, `period` |
 | `new_topic` | Nuovi argomenti svolti | `date`, `subject`, `text`, `author` |
 
 In tutti i casi sono presenti anche:

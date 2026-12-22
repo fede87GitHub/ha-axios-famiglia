@@ -28,6 +28,8 @@ Le chiavi degli ID sono sempre in inglese e non cambiano con la lingua. I **nomi
 Note:
 
 - **Finestra dei giorni.** Compiti, annotazioni, note disciplinari e argomenti si riferiscono agli ultimi giorni del registro di classe (14 di default, vedi [opzioni](configurazione.md#opzioni)), non a tutto l'anno scolastico. Le assenze coprono invece tutto il periodo restituito dal portale.
+- **Voti.** A differenza del resto, i voti non dipendono dalla finestra dei giorni: si leggono **tutti i quadrimestri** dell'anno (quelli del menu «Frazione temporale» del portale). `grades` conta tutti i voti; nell'attributo `elenco` restano i 40 più recenti. Ogni voto ha il campo `period` con il nome del quadrimestre.
+- **Giudizi e media.** Molte scuole usano giudizi (per esempio `OTTI`, `BUON`, `DIST`) e non numeri. In quel caso `grades_average` resta senza valore. La media considera solo i voti numerici: `7+` vale 7,25, `7-` vale 6,75, `7½` e `7/8` valgono 7,5. `last_grade` ha come stato il voto così com'è scritto sul portale e funziona anche con i giudizi.
 - **Argomenti.** Gli elenchi dei sensori non contengono gli argomenti svolti: sono testi lunghi e farebbero superare il limite di dimensione degli attributi salvati da Home Assistant. Si leggono nel calendario *Argomenti*, nel sensore `last_topics` e nel [pannello](pannello.md).
 - **`last_topics`** mostra l'ultimo giorno che ha argomenti, che non coincide per forza con oggi: nei weekend e nei giorni festivi non ce ne sono. Lo stato è la data come la scrive il portale, gli argomenti sono nell'attributo `argomenti`.
 
@@ -52,12 +54,12 @@ Le voci compaiono come eventi di un'intera giornata.
 
 Ogni calendario compare nella pagina **Calendario** di Home Assistant con il nome del dispositivo seguito dal nome del calendario, per esempio *Axios Mario Compiti e verifiche*. Le caselle nell'elenco a sinistra mostrano o nascondono i singoli calendari.
 
-![I cinque calendari nella pagina Calendario di Home Assistant, tema scuro](images/calendar-dark.png)
+![I calendari nella pagina Calendario di Home Assistant, tema scuro](images/calendar-dark.png)
 
 <details>
 <summary>Tema chiaro</summary>
 
-![I cinque calendari nella pagina Calendario di Home Assistant, tema chiaro](images/calendar-light.png)
+![I calendari nella pagina Calendario di Home Assistant, tema chiaro](images/calendar-light.png)
 
 </details>
 
@@ -71,6 +73,7 @@ Il titolo di ogni evento dipende dal calendario:
 | Compiti e verifiche | `Compiti: ...` oppure `Verifica: ...` |
 | Annotazioni e note | `Annotazione: ...` oppure `Nota disciplinare: ...` |
 | Comunicazioni | Il titolo della comunicazione |
+| Voti | `Voto <materia>: <valutazione>`; la descrizione riporta tipo, osservazioni e docente |
 | Argomenti | `Argomenti: ...`, con l'inizio del testo |
 
 Nella vista mensile i titoli lunghi vengono troncati: aprendo l'evento si legge il testo completo nella descrizione. Nell'esempio le voci di compiti, annotazioni e argomenti sono presenti solo per gli ultimi 14 giorni, perché è la finestra di registro predefinita (vedi [opzioni](configurazione.md#opzioni)); assenze e comunicazioni risalgono più indietro.
