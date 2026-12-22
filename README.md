@@ -4,7 +4,7 @@
   <img src="https://raw.githubusercontent.com/fede87GitHub/ha-axios-famiglia/main/custom_components/axios_famiglia/brand/icon@2x.png" alt="Axios Famiglia" width="128">
 </p>
 
-Integrazione **non ufficiale** per [Home Assistant](https://www.home-assistant.io/) che legge il registro elettronico **Axios Famiglia** (portale `registrofamiglie.axioscloud.it`) e porta in casa le informazioni della scuola: comunicazioni, assenze, ritardi, compiti e verifiche, annotazioni, note disciplinari e argomenti svolti.
+Integrazione **non ufficiale** per [Home Assistant](https://www.home-assistant.io/) che legge il registro elettronico **Axios Famiglia** (portale `registrofamiglie.axioscloud.it`) e porta in casa le informazioni della scuola: comunicazioni, assenze, ritardi, compiti e verifiche, annotazioni, note disciplinari, argomenti svolti e voti.
 
 [![Validate](https://github.com/fede87GitHub/ha-axios-famiglia/actions/workflows/validate.yml/badge.svg)](https://github.com/fede87GitHub/ha-axios-famiglia/actions/workflows/validate.yml)
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://hacs.xyz)
@@ -18,7 +18,7 @@ Integrazione **non ufficiale** per [Home Assistant](https://www.home-assistant.i
 
 ### Anche nel calendario di Home Assistant
 
-Cinque calendari separati, uno per ogni tipo di voce: assenze e uscite, compiti e verifiche, annotazioni e note, comunicazioni, argomenti svolti.
+Sei calendari separati, uno per ogni tipo di voce: assenze e uscite, compiti e verifiche, annotazioni e note, comunicazioni, voti, argomenti svolti.
 
 ![I cinque calendari nella pagina Calendario di Home Assistant](https://raw.githubusercontent.com/fede87GitHub/ha-axios-famiglia/main/docs/images/calendar-dark.png)
 
@@ -31,7 +31,7 @@ Dettagli e tema chiaro in [Entità](https://github.com/fede87GitHub/ha-axios-fam
 | **Pannello nella barra laterale** | Una plancia dedicata, con tema chiaro e scuro, in italiano e in inglese, che funziona anche da telefono. |
 | **Comunicazioni e allegati** | Un clic sulla comunicazione apre il PDF allegato. Sulle comunicazioni non lette compare anche un pulsante dedicato per segnarle come lette senza aprire o scaricare il documento. L'apertura dell'allegato può segnare automaticamente la comunicazione come letta, secondo l'impostazione del pannello. |
 | **Sensori** | Conteggi e elenchi: comunicazioni (anche non lette), assenze, ritardi, uscite anticipate, percentuale di assenze, compiti, annotazioni, note disciplinari, ultimi argomenti. |
-| **Calendari** | Cinque calendari: assenze e uscite, compiti e verifiche, annotazioni e note, comunicazioni, argomenti svolti. |
+| **Calendari** | Sei calendari: assenze e uscite, compiti e verifiche, annotazioni e note, comunicazioni, voti, argomenti svolti. |
 | **Evento per le notifiche** | Un'entità che scatta a ogni novità, con un messaggio già pronto da inviare su Telegram, sul telefono o dove preferisci. |
 | **Più studenti** | Una voce di configurazione per ogni studente, ciascuna con il proprio dispositivo e le proprie opzioni. |
 | **Opzioni modificabili** | Intervallo di aggiornamento, giorni di registro, numero di comunicazioni e timeout si cambiano senza rifare il login. |
@@ -59,7 +59,7 @@ Tutti i passaggi, con i dettagli, sono nella [guida all'installazione](https://g
 ## Limiti noti
 
 - I dati arrivano dall'analisi delle pagine web del portale, quindi dipendono dalla loro struttura.
-- Sono lette solo le sezioni **Comunicazioni**, **Assenze**, **Registro di classe** e **Valutazioni**. I **voti** (sensori `grades`, `grades_average`, `last_grade` e novità `new_grade`) sono supportati in modo **sperimentale**: il formato delle righe è stato scritto senza averne visto uno reale. Pagelle e altre sezioni non sono ancora supportati.
+- Sono lette solo le sezioni **Comunicazioni**, **Assenze**, **Registro di classe** e **Valutazioni** (voti di tutti i quadrimestri). Pagelle e altre sezioni non sono ancora supportati. Se il portale usa giudizi (per esempio OTTI, BUON) e non numeri, la media dei voti non è disponibile.
 - Del registro di classe sono considerati solo gli ultimi giorni scelti nelle opzioni (14 di default, al massimo 90).
 - Ogni voce di configurazione legge **un solo studente**. Con più studenti sullo stesso accesso si aggiunge una voce per ciascuno, e ogni voce accede al portale per conto suo.
 - Il pannello trova le entità dal loro ID standard: se rinomini un'entità, il pannello non la legge più.
