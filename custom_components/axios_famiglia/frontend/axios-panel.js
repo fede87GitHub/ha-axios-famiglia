@@ -714,7 +714,6 @@ class AxiosFamigliaPanel extends HTMLElement {
       const on = r > 0 ? Math.max(1, Math.round(r * 6)) : 0;
       return `<span class="seg">${Array.from({ length: 6 }, (_, i) => `<i class="${i < on ? "on" : ""}"></i>`).join("")}</span>`;
     };
-    const dayShort = (d) => (d ? d.toLocaleDateString(this._loc, { weekday: "short", day: "numeric" }).replace(/\./g, "") : "–");
     const lastEvent = m.events[0];
     return [
       { id: "comm", view: "comm", icon: "megaphone", color: m.unread > 0 ? "orange" : "blue", value: num(m.unread), attn: m.unread > 0,
@@ -728,9 +727,9 @@ class AxiosFamigliaPanel extends HTMLElement {
       { id: "late", view: "absences", icon: "clock", color: "orange", value: num(m.late), cap: t.totalAbs, bar: seg((m.late || 0) / 6) },
       { id: "exits", view: "absences", icon: "exit", color: "teal", value: num(m.exits), cap: t.totalAbs, bar: seg((m.exits || 0) / 6) },
       { id: "pct", view: "absences", icon: "percent", color: "green", value: m.pct === null ? "–" : String(m.pct).replace(".", ","), unit: "%", cap: t.sinceStart, bar: seg((m.pct || 0) / 20) },
-      { id: "grades", view: "grades", icon: "star", color: "green", value: m.gradesAvg === null ? "–" : String(m.gradesAvg).replace(".", ","),
-        cap: m.grades[0] ? clip([m.grades[0].subject, m.grades[0].value].filter(Boolean).join(": "), 44) : t.none, bar: seg(m.gradesAvg === null ? 0 : m.gradesAvg / 10) },
-      { id: "topics", view: "topics", icon: "openbook", color: "indigo", value: dayShort(m.lastTopics.d || m.topics[0]?.d), small: true, cap: clip([m.topics[0]?.subject, m.lastTopics.text || m.topics[0]?.text].filter(Boolean).join(": "), 48) || t.none, bar: seg(m.topics.length ? 1 : 0) },
+      { id: "grades", view: "grades", icon: "star", color: "green", value: String(m.gradesCount),
+        cap: m.grades[0] ? clip([m.grades[0].subject, m.grades[0].value].filter(Boolean).join(": "), 44) : t.none, bar: seg(m.gradesCount / 6) },
+      { id: "topics", view: "topics", icon: "openbook", color: "indigo", value: String(m.topics.length), cap: clip([m.topics[0]?.subject, m.lastTopics.text || m.topics[0]?.text].filter(Boolean).join(": "), 48) || t.none, bar: seg(m.topics.length ? 1 : 0) },
     ];
   }
 

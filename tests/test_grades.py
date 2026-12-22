@@ -58,3 +58,13 @@ def test_periods():
 def test_period():
     assert parse_grades_period("<input type='hidden' id='frazione' name='frazione' value='abc=='/>") == "abc=="
     assert parse_grades_period("<div></div>") == ""
+
+
+def test_real_shape():
+    g = build_grades([
+        {"data": "18/12/2026", "materia": "GEOGRAFIA", "tipo": "Orale", "valutazione": "OTTI",
+         "obiettivi": "Visualizza obiettivi", "docente": "Colucci Stella"},
+    ])
+    row = g["items"][0]
+    assert row["value"] == "OTTI" and row["objectives"] == "" and row["numeric"] is None
+    assert g["count"] == 1 and g["average"] is None

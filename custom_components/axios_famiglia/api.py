@@ -1410,7 +1410,9 @@ def _grade_field(row: dict[str, Any], field: str) -> str:
     lowered = {str(key).lower(): value for key, value in row.items()}
     for key in _GRADE_KEYS[field]:
         if key in lowered:
-            return _clean_portal_text(BeautifulSoup(str(lowered[key] or ""), "html.parser").get_text(" "))
+            text = _clean_portal_text(BeautifulSoup(str(lowered[key] or ""), "html.parser").get_text(" "))
+            # Nella colonna Obiettivi il portale mette solo il pulsante "Visualizza obiettivi"
+            return "" if text.lower().startswith("visualizza obiettivi") else text
     return ""
 
 
