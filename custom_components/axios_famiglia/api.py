@@ -1409,10 +1409,12 @@ def parse_grade_value(text: str) -> float | None:
 def _grade_field(row: dict[str, Any], field: str) -> str:
     lowered = {str(key).lower(): value for key, value in row.items()}
     for key in _GRADE_KEYS[field]:
-        if key in lowered:
-            text = _clean_portal_text(BeautifulSoup(str(lowered[key] or ""), "html.parser").get_text(" "))
-            # Nella colonna Obiettivi il portale mette solo il pulsante "Visualizza obiettivi"
-            return "" if text.lower().startswith("visualizza obiettivi") else text
+        if key not in lowered:
+            continue
+        text = _clean_portal_text(BeautifulSoup(str(lowered[key] or ""), "html.parser").get_text(" "))
+        # Nella colonna Obiettivi il portale mette solo il pulsante "Visualizza obiettivi"
+        if text and not text.lower().startswith("visualizza obiettivi"):
+            return text  # il primo campo NON vuoto: uno vuoto non nasconde i successivi
     return ""
 
 

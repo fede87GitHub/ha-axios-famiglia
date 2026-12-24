@@ -68,3 +68,11 @@ def test_real_shape():
     row = g["items"][0]
     assert row["value"] == "OTTI" and row["objectives"] == "" and row["numeric"] is None
     assert g["count"] == 1 and g["average"] is None
+
+
+def test_comment_field_and_first_non_empty():
+    row = {"data": "18/12/2026", "materia": "ITALIANO", "valutazione": "BUON"}
+    assert build_grades([{**row, "commento": "Bravo"}])["items"][0]["notes"] == "Bravo"
+    # un campo vuoto non deve nascondere quello successivo
+    assert build_grades([{**row, "commento": "", "osservazioni": "Ok"}])["items"][0]["notes"] == "Ok"
+    assert build_grades([{**row, "commento": "  "}])["items"][0]["notes"] == ""
