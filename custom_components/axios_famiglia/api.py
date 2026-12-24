@@ -1380,7 +1380,7 @@ _GRADE_KEYS: dict[str, tuple[str, ...]] = {
     "type": ("tipo", "tipologia", "tipovoto", "descrtipo", "type"),
     "value": ("valutazione", "voto", "valore", "giudizio", "fsvalutazione", "value"),
     "objectives": ("obiettivi", "obiettivo", "objectives"),
-    "notes": ("osservazioni", "osservazione", "note", "notes"),
+        "notes": ("commento", "osservazioni", "osservazione", "note", "notes"),
     "teacher": ("docente", "inserito", "insegnante", "teacher"),
     "seen_by": ("vistoda", "visto", "visto_da", "seenby"),
 }
